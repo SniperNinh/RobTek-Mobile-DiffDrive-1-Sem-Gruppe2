@@ -228,7 +228,7 @@ class DifferentialDrive:
             print("controller thread died:", e) 
 
 
-    def ballsackController(self, seq1, n, seqreverse, dir = True, turninplace = False):
+    def ballsackController(self, seq1, n, seqreverse, dir = True):
         if self.motor1_accumulator >= 100:
             self.motor1_accumulator -= 100.0
             self.phase1 = (self.phase1 + 1) % n
@@ -236,13 +236,13 @@ class DifferentialDrive:
         if self.motor2_accumulator >= 100:
             self.motor2_accumulator -= 100.0
             self.phase2 = (self.phase2 + 1) % n
-        if dir and not turninplace:
+        if dir and not self.turninplace:
             self.motor1.set_step(seq1[self.phase1])
             self.motor2.set_step(seq1[self.phase2])
         else:
             self.motor1.set_step(seqreverse[self.phase1])
             self.motor2.set_step(seqreverse[self.phase2])
-        if turninplace:
+        if self.turninplace:
             if self.y < -33:
                 self.motor1.set_step(seq1[self.phase1])
                 self.motor2.set_step(seqreverse[self.phase2])
