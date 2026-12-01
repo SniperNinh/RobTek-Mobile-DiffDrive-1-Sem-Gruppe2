@@ -1,52 +1,77 @@
+from stepper_motor_halfstep_PIO import StepperMotorPIO
+from WiFiHandler import WifiHandler
+from rp2 import PIO
 from time import sleep
-from stepper_motor_PIO import StepperMotorPIO
-import gc
+from machine import Pin
+from LCD import *
 
 
-PIO_stepper = StepperMotorPIO(sm_id=0, base_pin=0, pwm_freq=18_000)
-PIO_stepper2 = StepperMotorPIO(sm_id=1, base_pin=4, pwm_freq=18_000)
+Pin("LED").off()
+
+wifieee = WifiHandler("Redmi 9", "mr meowa", "10.230.172.167")
+
+Pin("LED").on()
+
+PIO_stepperleft = StepperMotorPIO(sm_id=0, base_pin=0, pwm_in=16, pwm_out=17, pwm_pct=0.3)
+PIO_stepperright = StepperMotorPIO(sm_id=1, base_pin=4, pwm_in=18, pwm_out=19, pwm_pct=0.3)
+
+switch = Pin(9, Pin.IN)
+
 try:
-    """
-    PIO_stepper._define_PWM_outputs()
-    PIO_stepper2._define_PWM_outputs()
-    PIO_stepper.set_step([1, 1, 0, 0], 0.2)
-    PIO_stepper2.set_step([1, 1, 0, 0], 0.2)
-    sleep(0.1)
-    PIO_stepper.set_step([1, 1, 0, 0], 0.04)
-    PIO_stepper2.set_step([1, 1, 0, 0], 0.04)
-    sleep(0.2)
+    #PIO_stepperleft.start_sm()
+    #PIO_stepperright.start_sm()
     
-    PIO_stepper2.setup_PIO("forward", 0.002)
-    PIO_stepper.setup_PIO("forward", 0.002)
-    
-    PIO_stepper.start_sm()
-    PIO_stepper2.start_sm()
-    sleep(5)
-    
-    """
-    #for i in range(300, 30, -10):
-    #    PIO_stepper.update_sm_pwm_delay(0.0001*i)
-    #    PIO_stepper2.update_sm_pwm_delay(0.0001*i)
-    #    sleep(0.1)
-    
-    #PIO_stepper.stop()
-    #PIO_stepper._define_PWM_outputs()
-    #PIO_stepper.set_step([1, 0, 0, 0], 0.5)
-    
-    PIO_stepper.start_move_sequences(200, 0.001, "half")
-    PIO_stepper2.start_move_sequences(200, 0.001, "half")
-    gc.collect()
-    while PIO_stepper.currently_moving_stepper:
-        PIO_stepper.move_stepper()
-        PIO_stepper2.move_stepper(True)
-        #sleep(0.0005)
-    
-    PIO_stepper2.stop()
-    PIO_stepper.stop()
-    #sleep(2)
-    #PIO_stepper.stop()
+    base_delay = 0.0007
+
+    #import random
+
+    while True:
+        y_val, z_val, buttons = wifieee.get_data()
+        #y_val = random.randint(-100, 100)
+        #z_val = random.randint(-100, 100)
+        if (buttons & 0b10 != 0) or switch.value() == 1:
+            raise BaseException("emergency stop")
+
+        if buttons & 0b01 == 0:
+            PIO_stepperleft.stop()
+            PIO_stepperright.stop()
+            show(0)
+            continue
+        
+        rotation = max(-100, min(100, y_val))/100
+        # Deadzone
+        if abs(rotation) < 0.2:
+            rotation = 0
+        
+        speed = max(0, min(100, z_val))/100
+        # Deadzone
+        if abs(speed) < 0.3:
+            speed = 0
+        
+        show(speed*100)
+        
+        if speed != 0:
+            PIO_stepperleft.start_sm()
+            PIO_stepperright.start_sm()
+            if rotation < 0:
+                PIO_stepperright.update_delay(base_delay * (1 - rotation) /speed)
+                PIO_stepperleft.update_delay(base_delay/speed)
+            elif rotation > 0:
+                PIO_stepperright.update_delay(base_delay/speed)
+                PIO_stepperleft.update_delay(base_delay * (1 + rotation) /speed)
+            else:
+                PIO_stepperleft.update_delay(base_delay/speed)
+                PIO_stepperright.update_delay(base_delay/speed)
+
+        else:
+            PIO_stepperleft.stop()
+            PIO_stepperright.stop()
+
+        sleep(0.01)
 
 except BaseException as e:
     print(e)
-    PIO_stepper.stop()
-    PIO_stepper2.stop()
+    PIO_stepperleft.stop()
+    PIO_stepperright.stop()
+    wifieee.delete()
+    Pin("LED").off()
