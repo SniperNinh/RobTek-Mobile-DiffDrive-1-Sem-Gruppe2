@@ -8,10 +8,10 @@ import gc
 
 
 """Tuning"""
-pwm = 0.2
+pwm = 0.4
 stepmode = "full"
 Microsteps = None
-Delay = 2000
+Delay = 1000
 
 # init motors and modes
 motor1 = StepperMotor([0, 1, 2, 3], pwm_pct=pwm, frequency=25_000) # pins are ordered weird on this motor because the wires are twisted
@@ -21,14 +21,14 @@ motor2.set_step_mode(stepmode, microsteps=Microsteps)
 #init PID
 pid = PID(kp = 7, ki = 0, kd = 0, target = 0, ldrmiddle=ADC(26), ldrright=ADC(28), ldrleft=ADC(27))
 #init Controller object
-controller = WifiHandler("Redmi 9", "mr meowa", "10.230.172.167")
+#controller = WifiHandler("Redmi 9", "mr meowa", "10.230.172.167")
 # init differential drive object
-robot = DifferentialDrive(motor1, motor2, pid, controller,  wheelbase=238, wheel_dia=87, steps_per_rev=200, pid_period_us=1000, pid_scale=100000, min_delay=500)
+robot = DifferentialDrive(motor1, motor2, pid, wheelbase=238, wheel_dia=87, steps_per_rev=200, pid_period_us=1000, pid_scale=100000, min_delay=500)
 
 robot._PIDorControllerinnit(stepmode, Microsteps)
 try:
     while True:
-        robot.runcontroller(pwm)
+        robot.runPID(pwm)
         sleep_us(Delay)
 finally:
     robot._PID_Controller_stop()
