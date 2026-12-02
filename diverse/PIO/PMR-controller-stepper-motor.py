@@ -13,7 +13,10 @@ to reverse the sequence:
 stop sm
 move isr into osr
 move x into isr
-move osr into x
+move osr into xfrom machine import Pin, PWM
+from rp2 import PIO, StateMachine, asm_pio
+from time import sleep
+
 
 
 pull()
