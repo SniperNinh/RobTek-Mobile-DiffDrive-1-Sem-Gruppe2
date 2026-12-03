@@ -1,6 +1,5 @@
 from stepper_motor import StepperMotor
 from PID import PID
-from WiFiHandler import WifiHandler
 from machine import Pin
 from time import sleep, ticks_diff, ticks_us, sleep_us, ticks_add
 import math
@@ -206,7 +205,7 @@ class DifferentialDrive:
         self.motor1_accumulator += 1
         self.motor2_accumulator += 1
 
-        turn_fraction = max(abs(self.out), 0)
+        turn_fraction = max(abs(self.out), 0.20)
 
         if self.out > 0: 
             self.motor2_accumulator -= turn_fraction

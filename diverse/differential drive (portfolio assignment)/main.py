@@ -1,25 +1,29 @@
 from diff_drive import DifferentialDrive
 from stepper_motor import StepperMotor
 from PID import PID
-from WiFiHandler import WifiHandler
+from multiplexer import MUX
+#from WiFiHandler import WifiHandler
 from machine import ADC
 from time import sleep_us, sleep
 import gc
 
 
 """Tuning"""
-pwm = 0.4
+pwm = 0.0
 stepmode = "full"
 Microsteps = None
-Delay = 1000
+Delay = 0
+mux = MUX(22, 19, 18, 28)
 
 # init motors and modes
-motor1 = StepperMotor([0, 1, 2, 3], pwm_pct=pwm, frequency=25_000) # pins are ordered weird on this motor because the wires are twisted
+motor1 = StepperMotor([0, 1, 2, 3], pwm_pct=pwm, frequency=25_000)
 motor2 = StepperMotor([4, 5, 6, 7], pwm_pct=pwm, frequency=25_000)
 motor1.set_step_mode(stepmode, microsteps=Microsteps)
 motor2.set_step_mode(stepmode, microsteps=Microsteps)
+
 #init PID
-pid = PID(kp = 7, ki = 0, kd = 0, target = 0, ldrmiddle=ADC(26), ldrright=ADC(28), ldrleft=ADC(27))
+pid = PID(kp = 2.8, ki = 0, kd = 0.1, target = 0, mux=mux)
+
 #init Controller object
 #controller = WifiHandler("Redmi 9", "mr meowa", "10.230.172.167")
 # init differential drive object

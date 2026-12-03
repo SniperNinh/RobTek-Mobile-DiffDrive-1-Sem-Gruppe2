@@ -1,4 +1,4 @@
-from stepper_motor_halfstep_PIO import StepperMotorPIO
+from stepper_motor_fullstep_PIO import StepperMotorPIO
 
 
 class DifferentialDrive:
@@ -20,7 +20,7 @@ class DifferentialDrive:
             self.motor_right.update_delay(self.min_delay)
         elif turn_fraction > 0:
             self.motor_left.update_delay(self.min_delay)
-            self.motor_right.update_delay(abs(self.min_delay / (1-turn_fraction)))
+            self.motor_right.update_delay(abs(self.min_delay / (1+turn_fraction)))
         else:
             self.motor_left.update_delay(self.min_delay)
             self.motor_right.update_delay(self.min_delay)

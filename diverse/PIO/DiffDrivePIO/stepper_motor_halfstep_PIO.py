@@ -103,7 +103,7 @@ class StepperMotorPIO:
         """
         #print(new_delay, int(new_delay * self.pwm_freq))
 
-        print(int(abs(new_delay) * self.pwm_freq))
+        #print(int(abs(new_delay) * self.pwm_freq))
         self._sm.put(int(abs(new_delay) * self.pwm_freq))
         self._sm.exec("pull()")
         

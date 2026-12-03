@@ -2,9 +2,10 @@ from machine import Pin
 from machine import ADC
 from utime import sleep
 import time
+from multiplexer import MUX
 
 class PID:
-    def __init__(self, kp, ki, kd, target, ldrleft, ldrmiddle, ldrright ):
+    def __init__(self, kp, ki, kd, target, mux: MUX):
         self.kp = kp
         self.ki = ki
         self.kd = kd
@@ -12,46 +13,42 @@ class PID:
         self.last_check = time.ticks_ms()
         self.integral = 0.0
         self.previous_error = 0.0
-        self.left_sensor = ldrleft
-        self.right_sensor = ldrright
-        self.center_sensor = ldrmiddle
-
-    def get_sensor_output(self, sensor):
-        return sensor.read_u16() >> 6
-    def adjust_sensor_readings(self, left_weight, center_weight, right_weight):
-        left_max, left_min = 880, 515
-        center_max, center_min = 875, 465
-        right_max, right_min = 760, 300
-
-        # Adjust the readings to a scale of 0 to 1
-        left_weight = (left_weight - left_min) / (left_max - left_min)
-        center_weight = (center_weight - center_min) / (center_max - center_min)
-        right_weight = (right_weight - right_min) / (right_max - right_min)
-
-        # Clamp the values between 0 and 1
-        self.left_weight = max(0, min(1, left_weight))
-        self.center_weight = max(0, min(1, center_weight))
-        self.right_weight = max(0, min(1, right_weight))
-
+        self.mux = mux
     
+    def adjust_sensor_readings(self, readings):
+        max_reading =  [52972, 53933, 45755, 53357, 53997, 47003, 50060]
+        min_reading =  [24517, 25126, 17412, 25702, 28759, 19620, 19332]
+        
+        buffer = 50
+
+        adjusted = []
+
+        for i, adc in enumerate(readings):
+            new_val = (adc - (min_reading[i]-buffer)) / ((max_reading[i]+buffer)-(min_reading[i]-buffer))
+            adjusted.append(max(0, min(new_val, 1)))
+
+        return adjusted
+
     def deviance(self):
-
-        left_weight = self.get_sensor_output(self.left_sensor)
-        center_weight = self.get_sensor_output(self.center_sensor)
-        right_weight = self.get_sensor_output(self.right_sensor)
-
-        self.adjust_sensor_readings(left_weight, center_weight, right_weight)
-        total = self.left_weight + self.center_weight + self.right_weight
+        readings = self.adjust_sensor_readings(self.mux.get_sensor_output())
+        s1, s2, s3, s4, s5, s6, s7 = readings
+        total = sum(readings)
+        #print(readings)
         
         if total > 0:
             deviance = (
-                self.left_weight * -1 +
-                self.center_weight * 0 +
-                self.right_weight * 1 
+                s1 * 3 +
+                s2 * 2 +
+                s3 * 1 +
+                s4 * 0 +
+                s5 * -1 +
+                s6 * -2 +
+                s7 * -3
             ) / total
         else:
             deviance = 0
 
+        print(deviance)
         return deviance
 
     def PID_update(self, deviance):
@@ -62,8 +59,6 @@ class PID:
             return 0
 
         error = self.target - deviance
-        
-
         
         P = self.kp * error
         self.integral += error  * dt

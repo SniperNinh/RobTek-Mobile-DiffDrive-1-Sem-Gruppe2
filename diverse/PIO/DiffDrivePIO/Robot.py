@@ -17,12 +17,12 @@ class Robot:
 
         self.driving = False
         
-        self.pid = PID(kp = 7, ki = 0, kd = 0, target = 0, ldrmiddle=ADC(26), ldrright=ADC(28), ldrleft=ADC(27))
+        self.pid = PID(kp = 0.5, ki = 0, kd = 0, target = 0, ldrmiddle=ADC(27), ldrright=ADC(28), ldrleft=ADC(26))
 
         self.pid_running = False
         self.dev = 0
         self.out = 0
-        self.pid_period_us = 100_000
+        self.pid_period_us = 100_00
     
     def _pid_loop(self):                     # runs on core 1
         try:
@@ -49,7 +49,6 @@ class Robot:
         self.diff_drive.start_follow()
         while self.driving:
             self.pid_turn_update()
-            print(self.out)
 
     def stop(self):
         self.stop_pid()
