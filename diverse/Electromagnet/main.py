@@ -1,24 +1,15 @@
 from electromagnetTestsAndPractice import Electromagnet
+from PickupAndDropHandler import pickupAndDropHandler
 import time
 from machine import Pin, PWM
 electromagnet = Electromagnet("GP5", freq=16000)
-
-
-i = 0
+pickup_handler = pickupAndDropHandler(electromagnet)
 while True:
     
-
-    electromagnet.turn_on(1)
-    time.sleep(0.2)
-    electromagnet.turn_on(0.1)
-    time.sleep(3)
-    electromagnet.turn_off()
-    print("Electromagnet is off")
-    time.sleep(2)
-    i=i+1
-    if i == 5:
-        print(i)
-        break
+    pickup_handler.timeToTurnOn(True)  # Set the timeToTurnOn variable to True
+    pickup_handler.pickupWhite()  # Call the pickupWhite method to perform the pickup operation
+   
+    
        
        
       
