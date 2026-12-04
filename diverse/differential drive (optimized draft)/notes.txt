@@ -1,6 +1,6 @@
 removed print statement in pid
 
-changed PID dt to use microseconds for better time resolution
+changed PID dt to use microseconds for better time resolution. should make kd less noisy
 
 Added a check in pid to see if robot has drifted off the line. 
 if the robot is off the line, pid keeps outputting the last on-line deviance so the robot turns back onto the line.
@@ -9,5 +9,10 @@ flipped sign of sensor readings after adjusting and clamping, so a reading over 
 
 moved set_step into if-statement to avoid running set_step unnecessarily
 
+slightly optimized adjust_sensor_readings to create less garbage
 
-TODO: rewrite stepping logic to not depend for main loop (maybe timers?)
+
+TODO:
+- tune PID
+- rewrite stepping logic to not depend for logic loop (maybe timers?)
+- probably re-tune PID

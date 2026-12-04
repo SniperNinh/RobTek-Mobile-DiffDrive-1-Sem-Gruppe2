@@ -23,7 +23,7 @@ class PID:
         self.max_readin =  [i+buffer for i in [52972, 53933, 45755, 53357, 53997, 47003, 50060]]
         self.min_readin =  [i-buffer for i in [24517, 25126, 17412, 25702, 28759, 19620, 19332]]
     
-    def adjust_sensor_readings(self, readings):
+    def adjust_sensor_readings(self, readings): 
         adjusted = []
 
         for i, adc in enumerate(readings):
