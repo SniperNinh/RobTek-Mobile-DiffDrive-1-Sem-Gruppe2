@@ -9,7 +9,7 @@ import gc
 
 
 """Tuning"""
-pwm = 0.0
+pwm = 0.4
 stepmode = "full"
 Microsteps = None
 Delay = 0

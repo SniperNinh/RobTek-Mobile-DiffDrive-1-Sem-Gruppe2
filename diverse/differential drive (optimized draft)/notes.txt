@@ -1,0 +1,13 @@
+removed print statement in pid
+
+changed PID dt to use microseconds for better time resolution
+
+Added a check in pid to see if robot has drifted off the line. 
+if the robot is off the line, pid keeps outputting the last on-line deviance so the robot turns back onto the line.
+
+flipped sign of sensor readings after adjusting and clamping, so a reading over the line returns near 1 and 0 over the background
+
+moved set_step into if-statement to avoid running set_step unnecessarily
+
+
+TODO: rewrite stepping logic to not depend for main loop (maybe timers?)
