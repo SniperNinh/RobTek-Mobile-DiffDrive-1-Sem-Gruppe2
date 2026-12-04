@@ -11,8 +11,17 @@ moved set_step into if-statement to avoid running set_step unnecessarily
 
 slightly optimized adjust_sensor_readings to create less garbage
 
+overclocked pico to 250MHz (standard = 125 MHz)
+
 
 TODO:
-- tune PID
-- rewrite stepping logic to not depend for logic loop (maybe timers?)
-- probably re-tune PID
+- test the new optimized code. start with a large delay since we have overclocked the CPU to run twice as fast
+
+- add logic to slow down through tighter turns, by modulating our delay based on PID output. possibly using a deadzone.
+
+Stepping faster is no use if cannot consistantly follow the line.
+If we get the robot running smoothly and consistantly, and without skipping steps,
+the next optimization would be faster stepping.
+
+- rewrite stepping logic to not depend for logic loop (maybe using timers or just moving more logic over to the core running PID)
+- fine-tune the speed-modulation while turning

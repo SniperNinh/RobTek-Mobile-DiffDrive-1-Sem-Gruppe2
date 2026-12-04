@@ -3,10 +3,16 @@ from Stepper_motor import StepperMotor
 from PID import PID
 from multiplexer import MUX
 #from WiFiHandler import WifiHandler
-from machine import ADC
+from machine import freq
 from time import sleep_us, sleep
 import gc
 
+
+# overclock pico to run at 250 MHz
+freq(250_000_000)
+
+# force garbage collect to clean the heap
+gc.collect()
 
 """Tuning"""
 pwm = 0.4
