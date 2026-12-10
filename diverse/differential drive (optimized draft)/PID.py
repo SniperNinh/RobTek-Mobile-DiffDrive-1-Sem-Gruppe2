@@ -16,18 +16,18 @@ class PID:
         self.previous_error = 0.0
 
         buffer = 150
-        self.max_readin =  [i+buffer for i in [56349, 51356, 55501, 54845, 46235, 54989, 51676]]
-        self.min_readin =  [i-buffer for i in [33192, 23317, 28438, 28214, 18532, 30503, 21189]]
+        self.max_reading =  [i+buffer for i in [56349, 51356, 55501, 54845, 46235, 54989, 51676]]
+        self.min_reading =  [i-buffer for i in [33192, 23317, 28438, 28214, 18532, 30503, 21189]]
 
         self.last_raw_readings_on_line = 0.0
-        self.threshold = sum(self.min_readin)*1.1
+        self.threshold = sum(self.min_reading)*1.1
         self.off_line_deviance_amount = 2.5
     
     def adjust_sensor_readings(self, readings): 
         adjusted = []
 
         for i, adc in enumerate(readings):
-            new_val = (adc - (self.min_readin[i])) / ((self.max_readin[i])-(self.min_readin[i]))
+            new_val = (adc - (self.min_reading[i])) / ((self.max_reading[i])-(self.min_reading[i]))
             adjusted.append(1-max(0, min(new_val, 1)))
 
         return adjusted
