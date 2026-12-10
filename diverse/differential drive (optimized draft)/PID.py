@@ -14,14 +14,14 @@ class PID:
         self.last_us = 0
         self.integral = 0.0
         self.previous_error = 0.0
-        
-        self.last_deviance_on_line = 0.0
-        self.threshold = 0.2
-        self.off_line_deviance_amount = 3.0
 
-        buffer = 50
-        self.max_readin =  [i+buffer for i in [52972, 53933, 45755, 53357, 53997, 47003, 50060]]
-        self.min_readin =  [i-buffer for i in [24517, 25126, 17412, 25702, 28759, 19620, 19332]]
+        buffer = 150
+        self.max_readin =  [i+buffer for i in [56349, 51356, 55501, 54845, 46235, 54989, 51676]]
+        self.min_readin =  [i-buffer for i in [33192, 23317, 28438, 28214, 18532, 30503, 21189]]
+
+        self.last_raw_readings_on_line = 0.0
+        self.threshold = sum(self.min_readin)*1.1
+        self.off_line_deviance_amount = 2.5
     
     def adjust_sensor_readings(self, readings): 
         adjusted = []
@@ -33,16 +33,20 @@ class PID:
         return adjusted
 
     def deviance(self):
-        readings = self.adjust_sensor_readings(self.mux.get_sensor_output())
-        s1, s2, s3, s4, s5, s6, s7 = readings
-        total = sum(readings)
+        readings_raw = self.mux.get_sensor_output()
 
-        if total < self.threshold:
-            if self.last_deviance_on_line > 0:
+        if sum(readings_raw) < self.threshold:
+            if self.last_raw_readings_on_line[0] > self.last_raw_readings_on_line[6]:
                 return self.off_line_deviance_amount
             else:
                 return self.off_line_deviance_amount * -1
-        
+        else:
+            readings = self.adjust_sensor_readings(readings_raw)
+            self.last_raw_readings_on_line = readings_raw
+
+        s1, s2, s3, s4, s5, s6, s7 = readings
+        total = sum(readings)
+    
         if total > 0:
             deviance = (
                 s1 * -3 +
@@ -56,7 +60,6 @@ class PID:
         else:
             deviance = 0
 
-        self.last_deviance_on_line = deviance
         return deviance
 
     def PID_update(self, deviance):

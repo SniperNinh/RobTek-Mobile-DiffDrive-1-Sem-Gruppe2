@@ -25,3 +25,5 @@ the next optimization would be faster stepping.
 
 - rewrite stepping logic to not depend for logic loop (maybe using timers or just moving more logic over to the core running PID)
 - fine-tune the speed-modulation while turning
+
+

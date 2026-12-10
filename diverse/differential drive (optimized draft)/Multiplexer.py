@@ -11,13 +11,13 @@ class MUX:
         )
 
         self.addresses = (
-            (1, 1, 1),
-            (0, 1, 1),
-            (0, 1, 0),
-            (0, 0, 1),
-            (0, 0, 0),
-            (1, 0, 0),
-            (1, 1, 0)
+            (0, 0, 0), # 1
+            (0, 0, 1), # 2
+            (0, 1, 0), # 3
+            (1, 0, 0), # 4
+            (1, 1, 0), # 5
+            (0, 1, 1), # 6
+            (1, 0, 1), # 7
         )
 
         self.adc = ADC(adc_pin)
@@ -38,7 +38,8 @@ class MUX:
             out[i] = self.read_adc()
         return out
 
-#    mp = MUX(22, 19, 18, 28)
+#mp = MUX(22, 19, 18, 28)
 
-#    while True:
-#        print(mp.get_sensor_output())
+#while True:
+#    sleep(0.1)
+#    print(mp.get_sensor_output())
