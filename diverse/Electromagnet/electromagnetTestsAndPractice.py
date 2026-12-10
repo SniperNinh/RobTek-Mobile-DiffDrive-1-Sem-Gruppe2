@@ -26,10 +26,17 @@ class Electromagnet:
         if self.is_on:
             self.turn_off()
         else:
-            self.turn_on(pwm_pct=0.2)  # Turn on with full power (20% duty cycle)
+            self.turn_on(pwm_pct=0.2)  # Turn on with power (20% duty cycle)
 
     def is_active(self):
         return self.is_on
+
+    def firstPulse(self):
+        self.turn_on(1)
+        time.sleep(0.2)
+        self.turn_off()
+
+
 
 
 
