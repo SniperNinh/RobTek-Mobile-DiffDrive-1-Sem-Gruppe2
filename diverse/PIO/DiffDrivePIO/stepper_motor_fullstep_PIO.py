@@ -1,7 +1,7 @@
 from machine import Pin, PWM
-from rp2 import PIO, StateMachine, asm_pio
-from time import sleep
-
+from rp2 import PIO, StateMachine, asm_pio, asm_pio_encode
+from time import sleep, ticks_us
+import gc
 
 @asm_pio(set_init=(PIO.IN_HIGH), sideset_init=(PIO.OUT_LOW, PIO.OUT_LOW, PIO.OUT_LOW, PIO.OUT_LOW))
 def PIO_full_step():
@@ -13,42 +13,53 @@ def PIO_full_step():
 
     It repeats a step the amount of times stored in the OSR
     """
-
     wrap_target()
-
-    mov(y, osr)
     label("step_0")
     wait(0, pin, 0) .side(0b1100)
     wait(1, pin, 0) .side(0b0000)
-    jmp(y_dec, "step_0")
+    jmp("step_0")
 
-    mov(y, osr)
     label("step_1")
     wait(0, pin, 0).side(0b0110)
     wait(1, pin, 0).side(0b0000)
-    jmp(y_dec, "step_1")
+    jmp("step_1")
 
-    mov(y, osr)
-    label("step_3")
+    label("step_2")
     wait(0, pin, 0).side(0b0011)
     wait(1, pin, 0).side(0b0000)
-    jmp(y_dec, "step_3")
+    jmp("step_2")
 
-    mov(y, osr)
-    label("step_4")
+    label("step_3")
     wait(0, pin, 0).side(0b1001)
     wait(1, pin, 0).side(0b0000)
-    jmp(y_dec, "step_4")
+    jmp("step_3")
     
     wrap()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
+    nop()
 
-
-## TODO
-# find the max and min delays
 
 
 class StepperMotorPIO:
-    def __init__(self, sm_id, base_pin, pwm_pin, delay=0.001, pwm_freq=22_000, pwm_pct=0.2):
+    def __init__(self, sm_id, base_pin, pwm_pin, delay=0.001, pwm_freq=22_000, pwm_pct=0.3):
         """
         sm_id    ; the id of the statemachine to use, 0-3 & 4-7 are avaliable
         base_pin ; is the first GPIO pin for the output to the steppermotor, will define the base_pin + the next 3 pins
@@ -59,33 +70,71 @@ class StepperMotorPIO:
         pwm_freq ; the targeted frequency of the pwm
         pwm_pct  ; the default pwm duty cycle defined in the beginning
         """
-        self._sm_direction = "forward"
         self._sm = StateMachine(sm_id, PIO_full_step, in_base=Pin(pwm_pin), sideset_base=Pin(base_pin))
+        self.current_step = 0 #-1 means stopped, 0-3 is the steps in the sequence
 
         self.pwm = PWM(Pin(pwm_pin))
         self.pwm_freq = pwm_freq
         self.pwm.freq(pwm_freq)
         self.pwm.duty_u16(int(pwm_pct * (2**16 - 1)))
-        self.update_delay(delay)
+
+        self.pio_mov_pc = asm_pio_encode("mov(pc, x)", 0)
+        self.pio_step_encodes = (
+            asm_pio_encode("set(x, 1)",0),
+            asm_pio_encode("set(x, 4)",0),
+            asm_pio_encode("set(x, 7)",0),
+            asm_pio_encode("set(x, 10)",0)
+        )
     
     def start_sm(self):
         self._sm.active(1)
 
-    def update_delay(self, new_delay):
+    def set_step(self, step):
         """
-        Math for calculating precise delays
-        floor(target_pwm_freq * new_delay) = step_repeats
-        step_repeats/new_delay = actual_pwm_freq
+        step = 1, means one forward (wraps around)
+        step = -1, means backwards, (wraps around)
         """
-        #print(new_delay, int(new_delay * self.pwm_freq))
-
-        #print(int(abs(new_delay) * self.pwm_freq))
-        self._sm.put(int(abs(new_delay) * self.pwm_freq))
-        self._sm.exec("pull()")
         
-        #print(int(abs(new_delay * self.pwm_freq)), self._sm.active())
+        self.current_step = (self.current_step + step) % 4
+        self._sm.exec(self.pio_step_encodes[self.current_step])
+        self._sm.exec(self.pio_mov_pc)
+        
     
     def stop(self):
         self._sm.active(0)
-        self.sm_active = 0
-        self._sm.exec("nop() .side(0b0000)")
+        self._sm.exec('nop().side(0b0000)')
+
+
+stepp = StepperMotorPIO(sm_id=0, base_pin=4, pwm_pin=17)
+
+stepp.start_sm()
+
+
+try:
+    for _ in range(1000):
+        tickie = ticks_us()
+        stepp.set_step(1)
+        print(ticks_us() -tickie)
+        sleep(0.002)
+    for _ in range(1250):
+        gc.collect()
+        tickie = ticks_us()
+        stepp.set_step(1)
+        print(ticks_us() -tickie)
+        sleep(0.00175)
+    for _ in range(1500):
+        gc.collect()
+        tickie = ticks_us()
+        stepp.set_step(1)
+        print(ticks_us() -tickie)
+        sleep(0.0015)
+    for _ in range(2000):
+        tickie = ticks_us()
+        gc.collect()
+        stepp.set_step(1)
+        print(ticks_us() -tickie)
+        sleep(0.001)
+
+except BaseException as e:
+    stepp.stop()
+
