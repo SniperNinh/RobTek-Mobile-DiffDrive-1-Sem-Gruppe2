@@ -78,12 +78,19 @@ class StepperMotorPIO:
         self.pwm.freq(pwm_freq)
         self.pwm.duty_u16(int(pwm_pct * (2**16 - 1)))
 
-        self.pio_mov_pc = asm_pio_encode("mov(pc, x)", 0)
+
+        # pre-encoded jmp instructions.
+        # instr : 0b000ssssscccaaaaa
+        # where s*5 is five bits for sidesetting
+        # c*3 is for choosing jmp condition
+        # a*5 is the adress
+        # we want 0 sidesetting, no condition and adress 1 | 4 | 7 | 10
+
         self.pio_step_encodes = (
-            asm_pio_encode("set(x, 1)",0),
-            asm_pio_encode("set(x, 4)",0),
-            asm_pio_encode("set(x, 7)",0),
-            asm_pio_encode("set(x, 10)",0)
+            0b000_00000_000_00001,
+            0b000_00000_000_00100,
+            0b000_00000_000_00111,
+            0b000_00000_000_01010
         )
     
     def start_sm(self):
@@ -97,7 +104,6 @@ class StepperMotorPIO:
         
         self.current_step = (self.current_step + step) % 4
         self._sm.exec(self.pio_step_encodes[self.current_step])
-        self._sm.exec(self.pio_mov_pc)
         
     
     def stop(self):
@@ -105,10 +111,46 @@ class StepperMotorPIO:
         self._sm.exec('nop().side(0b0000)')
 
 
+"""
+pin0 = Pin(0, Pin.OUT)
+pin1 = Pin(1, Pin.OUT)
+pin2 = Pin(2, Pin.OUT)
+pin3 = Pin(3, Pin.OUT)
+
+py_curr_step = True # true = even (0 is even)
+
+def full_step(step): #
+    if step:
+        pin1.toggle()
+        pin3.toggle()
+    else:
+        pin0.toggle()
+        pin2.toggle()
+    
+    return not step
+
+
+pin0.on()
+pin1.on()
+while True:
+    tickie = ticks_us()
+    py_curr_step = full_step(py_curr_step)
+    print(ticks_us() - tickie)
+    sleep(0.2)
+try:
+    pass
+except BaseException as e:
+    print(e)
+    pin0.off()
+    pin1.off()
+    pin2.off()
+    pin3.off()
+"""
+
+
 stepp = StepperMotorPIO(sm_id=0, base_pin=4, pwm_pin=17)
 
 stepp.start_sm()
-
 
 try:
     for _ in range(1000):
