@@ -1,11 +1,11 @@
-from Multiplexer import MUX
+from multiplexer import MUX
 import math
 from time import ticks_diff, ticks_us
 
 
 
 class JuncionDetection:
-    def __init__(self, mux: MUX, path: list, threshold = 0.85):
+    def __init__(self, mux: MUX, path: list, threshold = 0.15):
         self.mux = mux
         self.path = path
         self.threshold = threshold
@@ -62,12 +62,14 @@ class JuncionDetection:
         active = [False, False, False, False, False, False, False]
 
         for i, adc in enumerate(readings):
-            if adc < self.threshold:
+            if adc > self.threshold:
                 self.sensor_activation[i] += dt_us
             else:
                 self.sensor_activation[i] = 0
             if self.sensor_activation[i] > self.junction_detection_time:
                 active[i] = True
+
+        print([int(i) for i in active])
 
         if (active[0] and active[1]) or (active[3] and active[4]) or (active[1] and active[2] and active[3]):
             return True
