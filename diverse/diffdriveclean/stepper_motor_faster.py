@@ -11,7 +11,7 @@ class StepperMotor:
         
         self.current_step = 0
 
-        self.pwm_pct = int(pwm_pct * (2**16)) # sætter dutycycle
+        self.pwm_pct = int(pwm_pct * (2**16-1)) # sætter dutycycle
         
         self.stop() # starter med alle outputs slukket
 
@@ -31,26 +31,16 @@ class StepperMotor:
             self.outputs[1].duty_u16(self.pwm_pct)
         elif self.current_step == 1:
             self.outputs[0].duty_u16(0)
-            self.outputs[3].duty_u16(self.pwm_pct)
+            self.outputs[2].duty_u16(self.pwm_pct)
         elif self.current_step == 2:
             self.outputs[1].duty_u16(0)
             self.outputs[3].duty_u16(self.pwm_pct)
         elif self.current_step == 3:
             self.outputs[2].duty_u16(0)
             self.outputs[0].duty_u16(self.pwm_pct)
+        self.current_step = (self.current_step + 1) % 4
 
     def stop(self):
         for output in self.outputs:
             output.duty_u16(0)
 
-
-from time import ticks_us
-
-stepp = StepperMotor([0, 1, 2, 3], pwm_pct=0.2, frequency=22_000)
-
-stepp.start_step()
-while True:
-    tickie = ticks_us()
-    stepp.set_step()
-    print(ticks_us() - tickie)
-    sleep(0.2)
