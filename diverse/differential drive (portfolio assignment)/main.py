@@ -32,7 +32,7 @@ robot = DifferentialDrive(motor1, motor2, pid, wheelbase=238, wheel_dia=87, step
 robot._PIDorControllerinnit(stepmode, Microsteps)
 try:
     while True:
-        robot.runPID(pwm)
+        robot.full_step(robot.py_curr_step)
         sleep_us(Delay)
 finally:
     robot._PID_Controller_stop()

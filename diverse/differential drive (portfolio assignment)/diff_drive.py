@@ -19,7 +19,8 @@ class DifferentialDrive:
         self.devianceDelay = 0        # shared value: written by core 1, read by core 0
         self.pid_running = False
         self.pid_period_us = pid_period_us   # how often the PID runs
-        self.min_delay = min_delay  
+        self.min_delay = min_delay
+        self.py_curr_step = True
 
         self.controllerDataLoop_running = True
 
@@ -213,6 +214,20 @@ class DifferentialDrive:
         else:
             self.motor1_accumulator -= turn_fraction
             self.motor1.v = max_pwm * min(1-turn_fraction, 1)
+    
+
+    def full_step(step): #
+        if step:
+            pin1.toggle()
+            pin3.toggle()
+        else:
+            pin0.toggle()
+            pin2.toggle()
+        
+        return not step
+
+
+
 
 
 # KØR MÅSKE REVERSE HER!!
