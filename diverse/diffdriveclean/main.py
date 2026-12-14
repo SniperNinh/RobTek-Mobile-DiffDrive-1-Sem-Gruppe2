@@ -2,7 +2,7 @@ from diff_drive import DifferentialDrive
 from stepper_motor import StepperMotor
 from PID import PID
 from multiplexer import MUX
-#from WiFiHandler import WifiHandler
+
 from machine import ADC
 from time import sleep_us, sleep
 import gc
@@ -24,8 +24,6 @@ motor2.set_step_mode(stepmode, microsteps=Microsteps)
 #init PID
 pid = PID(kp = 2.8, ki = 0, kd = 0.1, target = 0, mux=mux)
 
-#init Controller object
-#controller = WifiHandler("Redmi 9", "mr meowa", "10.230.172.167")
 # init differential drive object
 robot = DifferentialDrive(motor1, motor2, pid, wheelbase=238, wheel_dia=87, steps_per_rev=200, pid_period_us=1000, pid_scale=100000, min_delay=500)
 
