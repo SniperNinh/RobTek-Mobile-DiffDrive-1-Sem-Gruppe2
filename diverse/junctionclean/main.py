@@ -13,9 +13,9 @@ gc.collect()
 
 
 """Tuning"""
-pwm = 0.3
+pwm = 0.4
 Microsteps = None
-Delay = 800
+Delay = 700
 max_pwm = int((2**16-1) * pwm)
 
 
@@ -45,54 +45,56 @@ robot = DifferentialDrive(
 robot._PIDorControllerinnit()
 
 
-path = [
-    "START",
-    "P1",
-    "P2",
-    "P3",
-    "P2",
-    "W5",
-    "P2",
-    "P1",
-    "P5",
-    "P10",
-    "P16",
-    "P17",
-    "P18",
-    "P19",
-    "P22",
-    "R4",
-    "P22",
-    "P24",
-    "R3",
-    "P24",
-    "P25",
-    "P21",
-    "W4",
-    "P21",
-    "P13",
-    "W3",
-    "P13",
-    "P8",
-    "P9",
-    "R2",
-    "P9",
-    "P8",
-    "P10",
-    "P5",
-    "P6",
-    "W1",
-    "P6",
-    "R1",
-    "P6",
-    "P11",
-    "W2",
-    "P11",
-    "P14",
-    "R5",
-    "END"
+path_with_angles = [
+    ("START", None),
+    ("P1", None),
+    ("P2", None),
+    ("P3", None),
+    ("P2", None),
+    ("W5", None),
+    ("P2", None),
+    ("P1", None),
+    ("P5", None),
+    ("P10", None),
+    ("P16", None),
+    ("P17", None),
+    ("P18", None),
+    ("P19", None),
+    ("P22", None),
+    ("R4", None),
+    ("P22", 80),
+    ("P24", None),
+    ("R3", None),
+    ("P24", None),
+    ("P25", None),
+    ("P21", None),
+    ("W4", None),
+    ("P21", None),
+    ("P13", None),
+    ("W3", None),
+    ("P13", None),
+    ("P8", None),
+    ("P9", None),
+    ("R2", None),
+    ("P9", None),
+    ("P8", None),
+    ("P10", None),
+    ("P5", None),
+    ("P6", None),
+    ("W1", None),
+    ("P6", None),
+    ("R1", None),
+    ("P6", None),
+    ("P11", None),
+    ("W2", None),
+    ("P11", None),
+    ("P14", None),
+    ("R5", None),
+    ("END", None)
 ]
 
+path = [i[0] for i in path_with_angles]
+angles = [i[1] for i in path_with_angles]
 
 print("HELLO WORLD")
 
@@ -103,6 +105,7 @@ junction_detect = JuncionDetection(path)
 motor1.stop()
 motor2.stop()
 
+current_node = ""
 
 try:
     while True:
@@ -110,8 +113,13 @@ try:
             robot.runPID(max_pwm)
             sleep_us(Delay)
         else:
-            angle = junction_detect.get_angle_to_next_node()
-            print(f"JUNCTION HERE!  angle: {angle}")
+            angle_from_list = angles[junction_detect.path_position]
+            if angle_from_list != None:
+                angle = angle_from_list
+            else:
+                angle = junction_detect.get_angle_to_next_node()
+            
+            print(f"JUNCTION HERE!  angle: {angle}   node: {current_node}")
 
             sleep(0.2)
             motor2.pwm_pct = max_pwm
@@ -124,11 +132,11 @@ try:
 
             sleep(0.2)
 
-            robot.drive_distance(-120, Delay*2)
+            robot.drive_distance(-100, Delay*2)
             
             sleep(0.2)
             
-            junction_detect.next_node()
+            current_node = junction_detect.next_node()
 finally:
     print("stopping")
     robot._PID_Controller_stop()

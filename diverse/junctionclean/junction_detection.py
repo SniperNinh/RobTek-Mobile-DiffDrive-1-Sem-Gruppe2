@@ -8,7 +8,7 @@ class JuncionDetection:
         self.path = path
         self.threshold = threshold
         self.sensor_activation = [0.0]*7
-        self.junction_detection_time = 35_000
+        self.junction_detection_time = 25_000
 
         self.dt = 0
 
@@ -67,7 +67,7 @@ class JuncionDetection:
             if self.sensor_activation[i] > self.junction_detection_time:
                 active[i] = True
 
-        print([int(i) for i in active])
+        #print([int(i) for i in active])
 
         if (active[0] and active[1]) or (active[5] and active[6]) or (active[2] and active[3] and active[4]):
             return True

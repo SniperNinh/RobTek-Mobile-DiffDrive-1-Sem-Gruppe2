@@ -34,10 +34,11 @@ class MUX:
         out = [0]*len(self.addresses)
         for i, add in enumerate(self.addresses):
             self.set_address(add[0], add[1], add[2])
-            sleep_us(15)
+            sleep_us(150)
             out[i] = self.read_adc()
         return out
 
-#mp = MUX(22, 19, 18, 28)
-#while True:
-#    print(mp.get_sensor_output())
+
+# mp = MUX(22, 19, 18, 28)
+# while True:
+#     print(mp.get_sensor_output())

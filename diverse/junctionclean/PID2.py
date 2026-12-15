@@ -15,7 +15,6 @@ class PID:
         self.previous_error = 0.0
         self.d_filt = 0.0
         self.last_out = 0.0
-        self.last_dev = 0.0
 
         buffer = 500
         self.max_readin = [i+buffer for i in [55405, 47595, 55565, 54093, 46315, 55325, 52940]]
@@ -36,12 +35,7 @@ class PID:
         if total > 0.3:
             s1, s2, s3, s4, s5, s6, s7 = self.readings
             dev = (s1*0 + s2*-2 + s3*-1 + s5*1 + s6*2 + s7*0) / total
-            self.last_dev = dev
             return dev
-        if self.last_dev > 0:       # line lost: keep turning the way it was last seen
-            return 3.5
-        if self.last_dev < 0:
-            return -3.5
         return 0
 
     def PID_update(self, deviance):
