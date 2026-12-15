@@ -94,6 +94,8 @@ class JuncionDetection:
         self.path_position += 1
         self.sensor_activation = [0.0]*7
         return self.path[self.path_position]
+    def current_node(self):
+        return self.path[self.path_position]
 
     def get_angle_to_next_node(self):
         angle_delta = self.get_turn_angle(

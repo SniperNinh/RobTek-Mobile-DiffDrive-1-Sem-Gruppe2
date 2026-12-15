@@ -1,3 +1,6 @@
+# Rui Santos & Sara Santos - Random Nerd Tutorials
+# Complete project details at https://RandomNerdTutorials.com/raspberry-pi-pico-servo-motor-micropython/
+
 from machine import Pin, PWM
 import time
 
@@ -64,3 +67,6 @@ class Servo:
             time.sleep(0.02)
 
         self.move(target_angle)
+    
+
+

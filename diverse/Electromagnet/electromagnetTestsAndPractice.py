@@ -6,12 +6,12 @@ import time
 class Electromagnet:
     
     def __init__(self, pin_number, freq):
-        self.pin = PWM(Pin("GP18", Pin.OUT))
+        self.pin = PWM(Pin("GP19", Pin.OUT))
         self.pin.freq(freq)
-
+       
         self.is_on = False
-
-
+       
+       
 
     def turn_on(self, pwm_pct):
         self.pin.duty_u16(int((1 << 16) * pwm_pct))
@@ -35,8 +35,4 @@ class Electromagnet:
         self.turn_on(1)
         time.sleep(0.2)
         self.turn_off()
-
-
-
-
 

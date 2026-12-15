@@ -7,7 +7,11 @@ from machine import freq
 from time import sleep_us, sleep
 import gc
 from junction_detection import JuncionDetection
+from electromagnetTestsAndPractice import Electromagnet
+from PickupAndDropHandler import pickupAndDropHandler
 
+electromagnet = Electromagnet("GP5", freq=16000)
+pickup_handler = pickupAndDropHandler(electromagnet)
 # force garbage collect to clean the heap
 gc.collect()
 
@@ -100,11 +104,19 @@ print("HELLO WORLD")
 
 
 junction_detect = JuncionDetection(path)
+def turnForMagnet(self):
+    current_node = junction_detect.current_node()
+    if current_node == "1":
+        robot.turn_in_place(180, Delay*2)
+        robot.drive_distance(-20, Delay*2)
+        pickup_handler.pickupWhite()
 
 
 motor1.stop()
 motor2.stop()
 
+
+    
 current_node = ""
 
 try:
@@ -118,6 +130,10 @@ try:
                 angle = angle_from_list
             else:
                 angle = junction_detect.get_angle_to_next_node()
+            if junction_detect.next_node() == "1":
+                turnForMagnet(robot)
+            else:
+                print(f"not here yet, next node: {junction_detect.next_node()}")
             
             print(f"JUNCTION HERE!  angle: {angle}   node: {current_node}")
 

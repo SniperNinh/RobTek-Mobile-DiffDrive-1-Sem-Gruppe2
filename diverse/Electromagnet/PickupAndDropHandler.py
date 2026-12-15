@@ -9,27 +9,29 @@ class pickupAndDropHandler:
     
     def __init__(self, electromagnet):
         self.electromagnet = electromagnet
-        self.servo=Servo(pin="GP17")
+        self.servo=Servo(pin="GP16")
+        self.servo.move_smooth(45, speed=1)
         self.timeToTurnOboolean = bool(True)  # Initialize the timeToTurnOn variable
-        self.servodrop=Servo(pin="GP16")
+        self.servodrop=Servo(pin="GP8")
 
     def pickupWhite(self):
         if (self.timeToTurnOboolean):
             i = 0
+            self.servo.move_smooth(45, speed=1)
+            self.electromagnet.turn_off()
             while i < 5:
                 self.electromagnet.turn_on(0.4)
+                print("magnet on")
                 time.sleep(0.5)
                 self.electromagnet.turn_on(1)
                 time.sleep(0.3)
                 self.electromagnet.turn_on(0.2)
-                self.servo.move_smooth(180, speed=1) # Set servo to 110 degrees
-                time.sleep(3)
+                self.servo.move_smooth(145, speed=1) # Set servo to 110 degrees
+                time.sleep(1.5)
                 self.electromagnet.turn_off()
-                self.servo.move_smooth(90, speed=1)  # Set servo to 180 degrees
                 print("Electromagnet is off")
-                time.sleep(2)
+                self.servo.move_smooth(45, speed=1)  # Set servo to 180 degrees
                 i = i + 1
-                print(i)
             self.timeToTurnOn(False)  # Reset the timeToTurnOn variable to False after the operation
         else:
             print("Time to turn on is not set. Cannot perform pickupWhite operation.")
@@ -39,17 +41,19 @@ class pickupAndDropHandler:
            
             i = 0
             while i < 5:
+                time.sleep(1)
                 self.electromagnet.turn_on(0.4)
+                print("magnet on")
                 time.sleep(0.5)
                 self.electromagnet.turn_on(1)
                 time.sleep(0.3)
                 self.electromagnet.turn_on(0.2)
-                self.servo.move_smooth(0, speed=1)  # Set servo to 110 degrees
-                time.sleep(3)
+                self.servo.move_smooth(5, speed=1)  # Set servo to 110 degrees
+                time.sleep(1.5)
                 self.electromagnet.turn_off()
-                self.servo.move_smooth(90, speed=1)  # Set servo to 0 degrees
+                self.servo.move_smooth(85, speed=1)  # Set servo to 0 degrees
                 print("Electromagnet is off")
-                time.sleep(2)
+                self.servo.move_smooth(5, speed=1)
                 i = i + 1
             self.timeToTurnOn(False)  # Reset the timeToTurnOn variable to False after the operation
             
@@ -58,19 +62,26 @@ class pickupAndDropHandler:
 
     def setservoAngle(self, angle):
         duty = int(1638 + (angle / 180) * (7864 - 1638))
-        self.servo.angle_to_u16_duty(duty)
+        self.servo.move_smooth(angle, speed=1)
 
     def timeToTurnOn(self, bool):
         self.timeToTurnOnboolean = bool
         
     def dropOffWhite(self):
-        self.servodrop.move(0)
+        self.servodrop.move_smooth(20, speed=1)
         time.sleep(2)
-        self.servodrop.move(90)
+        self.servodrop.move_smooth(140, speed=1)
         time.sleep(2)
+        print("drop off white complete")
         
     def dropOffRed(self):
-        self.servodrop.move(180)
+        self.servodrop.move_smooth(180, speed=1 )
         time.sleep(2)
-        self.servodrop.move(90)
+        self.servodrop.move_smooth(90, speed=1)
         time.sleep(2)
+
+    def resetServoAndMagnet(self):
+        self.electromagnet.turn_off()
+        self.servo.move_smooth(5, speed=1)
+        
+    

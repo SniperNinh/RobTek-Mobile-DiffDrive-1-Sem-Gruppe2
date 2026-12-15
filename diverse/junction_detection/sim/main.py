@@ -363,6 +363,8 @@ class Robot:
 
                     self.transitioning = True
                     sleep(0.15)
+   
+          
 
 
 start_x, start_y = node_pos['START']
