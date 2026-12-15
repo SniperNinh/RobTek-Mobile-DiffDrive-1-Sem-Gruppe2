@@ -99,6 +99,7 @@ print("HELLO WORLD")
 
 junction_detect = JuncionDetection(path)
 
+
 motor1.stop()
 motor2.stop()
 
@@ -112,15 +113,20 @@ try:
             angle = junction_detect.get_angle_to_next_node()
             print(f"JUNCTION HERE!  angle: {angle}")
 
-            sleep(0.25)
-            
+            sleep(0.2)
+            motor2.pwm_pct = max_pwm
+            motor1.pwm_pct = max_pwm
             robot.drive_distance(240, Delay*2)
             
-            sleep(0.25)
+            sleep(0.2)
             
             robot.turn_in_place(angle, Delay*2)
+
+            sleep(0.2)
+
+            robot.drive_distance(-120, Delay*2)
             
-            sleep(0.25)
+            sleep(0.2)
             
             junction_detect.next_node()
 finally:

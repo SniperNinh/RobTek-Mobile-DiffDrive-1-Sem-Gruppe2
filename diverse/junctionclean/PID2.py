@@ -32,10 +32,10 @@ class PID:
 
     def deviance(self):
         self.readings = self.adjust_sensor_readings(self.mux.get_sensor_output())
-        total = sum(self.readings)
+        total = sum(self.readings[1:6])
         if total > 0.3:
             s1, s2, s3, s4, s5, s6, s7 = self.readings
-            dev = (s1*-3 + s2*-2 + s3*-1 + s5*1 + s6*2 + s7*3) / total
+            dev = (s1*0 + s2*-2 + s3*-1 + s5*1 + s6*2 + s7*0) / total
             self.last_dev = dev
             return dev
         if self.last_dev > 0:       # line lost: keep turning the way it was last seen

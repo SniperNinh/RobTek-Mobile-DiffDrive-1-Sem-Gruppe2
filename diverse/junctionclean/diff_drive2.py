@@ -60,34 +60,13 @@ class DifferentialDrive:
             self.motor2.set_step()
 
     def runPID(self, max_pwm):
-        out = self.out                  # read the shared value once
-        a = abs(out)
-        """
-        min_scale = 0.5
-        slope = 0.15
-        slow_start = 0.3
-        recover = 0.001                 # max scale regained per call
-
-        # speed the current steering asks for
-        target = max(min_scale, 1 - slope * max(a - slow_start, 0))
-
-        # brake instantly, recover gradually
-        if target < self.scale:
-            self.scale = target
-        else:
-            self.scale = min(target, self.scale + recover)
-        scale = self.scale
-        """
-        if a > 0.9:
-            self.scale = max(self.scale-0.0008, 0.7)
-        elif a < 0.6:
-            self.scale = min(self.scale+0.0002, 1)
-
-        turn = min(a, 1.0)*self.scale
+        out = self.out
+        a = abs(self.out)
+        turn = min(a, 1.0)
 
         
-        self.motor1_accumulator += self.scale
-        self.motor2_accumulator += self.scale
+        self.motor1_accumulator += 1
+        self.motor2_accumulator += 1
 
         full = int(max_pwm) 
         reduced = int(max_pwm * max(1 - turn, 0))
@@ -128,7 +107,11 @@ class DifferentialDrive:
             sleep_us(delay)
 
     def drive_distance(self, distance_mm, delay):
+
         steps = self.steps_per_rev/self.wheel_circ * distance_mm
-        self._move(steps, delay, "forward", "forward")
+        if steps > 0:
+            self._move(steps, delay, "forward", "forward")
+        else:
+            self._move(abs(steps), delay, "backward", "backward")
             
         

@@ -8,7 +8,7 @@ class JuncionDetection:
         self.path = path
         self.threshold = threshold
         self.sensor_activation = [0.0]*7
-        self.junction_detection_time = 25_000
+        self.junction_detection_time = 35_000
 
         self.dt = 0
 
