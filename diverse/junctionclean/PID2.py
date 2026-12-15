@@ -20,6 +20,8 @@ class PID:
         buffer = 500
         self.max_readin = [i+buffer for i in [55405, 47595, 55565, 54093, 46315, 55325, 52940]]
         self.min_readin = [i-buffer for i in [27574, 21797, 31111, 27878, 19492, 33512, 21150]]
+        
+        self.readings = [0]*7
 
     def adjust_sensor_readings(self, readings):
         adjusted = []
@@ -29,10 +31,10 @@ class PID:
         return adjusted
 
     def deviance(self):
-        readings = self.adjust_sensor_readings(self.mux.get_sensor_output())
-        total = sum(readings)
+        self.readings = self.adjust_sensor_readings(self.mux.get_sensor_output())
+        total = sum(self.readings)
         if total > 0.3:
-            s1, s2, s3, s4, s5, s6, s7 = readings
+            s1, s2, s3, s4, s5, s6, s7 = self.readings
             dev = (s1*-3 + s2*-2 + s3*-1 + s5*1 + s6*2 + s7*3) / total
             self.last_dev = dev
             return dev

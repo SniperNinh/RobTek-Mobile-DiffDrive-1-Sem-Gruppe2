@@ -6,7 +6,7 @@ import _thread
 import math
 
 class DifferentialDrive:
-    def __init__(self, motor1:StepperMotor, motor2:StepperMotor, deviance:PID,    wheelbase=238, wheel_dia=87, steps_per_rev=200,  pid_period_us=1000,  min_delay=500):
+    def __init__(self, motor1:StepperMotor, motor2:StepperMotor, deviance:PID,    wheelbase=238, wheel_dia=87, steps_per_rev=400,  pid_period_us=1000,  min_delay=500):
         self.motor1 = motor1
         self.motor2 = motor2
         self.deviance = deviance
@@ -126,5 +126,9 @@ class DifferentialDrive:
             self.motor1.set_step(dirleft)
             self.motor2.set_step(dirright)
             sleep_us(delay)
+
+    def drive_distance(self, distance_mm, delay):
+        steps = self.steps_per_rev/self.wheel_circ * distance_mm
+        self._move(steps, delay, "forward", "forward")
             
         

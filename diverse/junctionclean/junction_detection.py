@@ -1,16 +1,14 @@
-from multiplexer import MUX
 import math
 from time import ticks_diff, ticks_us
 
 
 
 class JuncionDetection:
-    def __init__(self, mux: MUX, path: list, threshold = 0.15):
-        self.mux = mux
+    def __init__(self, path: list, threshold = 0.15):
         self.path = path
         self.threshold = threshold
         self.sensor_activation = [0.0]*7
-        self.junction_detection_time = 250000
+        self.junction_detection_time = 25_000
 
         self.dt = 0
 
@@ -71,7 +69,7 @@ class JuncionDetection:
 
         print([int(i) for i in active])
 
-        if (active[0] and active[1]) or (active[3] and active[4]) or (active[1] and active[2] and active[3]):
+        if (active[0] and active[1]) or (active[5] and active[6]) or (active[2] and active[3] and active[4]):
             return True
         else: return False
 
@@ -94,6 +92,7 @@ class JuncionDetection:
 
     def next_node(self):
         self.path_position += 1
+        self.sensor_activation = [0.0]*7
         return self.path[self.path_position]
 
     def get_angle_to_next_node(self):
