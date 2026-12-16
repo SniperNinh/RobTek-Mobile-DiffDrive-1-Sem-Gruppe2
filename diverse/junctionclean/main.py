@@ -117,9 +117,13 @@ def turnForMagnet(self):
 def onDropLocation(self):
     current_node = junction_detect.current_node()
     if current_node.contains("W") or current_node.contains("R"):
-        robot.turn_in_place(-20, Delay*2)
+        robot.drive_distance(120, Delay*2)
+        robot.turn_in_place(-160, Delay*2)
         pickup_handler.dropOffWhite()
         pickup_handler.dropservoreset()
+        sleep(0.5)
+        robot.turn_in_place(160, Delay*2)
+        robot.drive_distance(-120, Delay*2)
 
 
 motor1.stop()
