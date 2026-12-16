@@ -24,8 +24,7 @@ Delay = 700
 max_pwm = int((2**16-1) * pwm)
 
 
-mux = MUX(22, 19, 18, 28)
-
+mux = MUX(15, 14, 13, 28)
 # init motors and modes
 motor1 = StepperMotor([0, 1, 2, 3], pwm_pct=pwm, frequency=25_000)
 motor2 = StepperMotor([4, 5, 6, 7], pwm_pct=pwm, frequency=25_000)
@@ -55,28 +54,51 @@ path_with_angles = [
     ("P1", None),
     ("P2", None),
     ("P3", None),
+    ("1", None),
+    ("P3", None),
+    ("P9", None),
+    ("P8", None),
+    ("P13", None),
+    ("P12", None),
+    ("P15", None),
+    ("P21", None),
+    ("W4", None),
+    ("P21", None),
+    ("P15", None),
+    ("P12", None),
+    ("P13", None),
+    ("W3", None),
+    ("P13", None),
+    ("P8", None),
+    ("P9", None),
+    ("P3", None),
     ("P2", None),
     ("W5", None),
     ("P2", None),
     ("P1", None),
     ("P5", None),
-    ("P10", None),
-    ("P16", None),
+    ("P6", None),
+    ("W1", None),
+    ("P6", None),
+    ("P11", None),
+    ("W2", None),
+    ("P11", None),
+    ("P14", None),
     ("P17", None),
+    ("P18", None),
+    ("2", None),
     ("P18", None),
     ("P19", None),
     ("P22", None),
     ("R4", None),
-    ("P22", 80),
+    ("P22", None),
     ("P24", None),
     ("R3", None),
     ("P24", None),
     ("P25", None),
     ("P21", None),
-    ("W4", None),
-    ("P21", None),
-    ("P13", None),
-    ("W3", None),
+    ("P15", None),
+    ("P12", None),
     ("P13", None),
     ("P8", None),
     ("P9", None),
@@ -86,17 +108,15 @@ path_with_angles = [
     ("P10", None),
     ("P5", None),
     ("P6", None),
-    ("W1", None),
-    ("P6", None),
     ("R1", None),
     ("P6", None),
     ("P11", None),
-    ("W2", None),
-    ("P11", None),
     ("P14", None),
-    ("R5", None),
-    ("END", None)
+    ("R5", None)
 ]
+
+path_with_angles = [("R1", None), ("P6", None), ("W1", None), ("P6", None), ("P11", None), ("W2", None)]
+
 
 path = [i[0] for i in path_with_angles]
 angles = [i[1] for i in path_with_angles]
@@ -117,16 +137,18 @@ def turnForMagnet(self):
 def onDropLocation(self):
     current_node = junction_detect.current_node()
     if current_node.contains("W") or current_node.contains("R"):
-        robot.turn_in_place(-20, Delay*2)
+        robot.drive_distance(110, Delay*2)
+        robot.turn_in_place(160, Delay*2)
         pickup_handler.dropOffWhite()
         pickup_handler.dropservoreset()
+        robot.turn_in_place(-160,Delay*2)
+        robot.drive_distance(-110,Delay*2)
 
 
 motor1.stop()
 motor2.stop()
 
 
-    
 current_node = ""
 
 try:
@@ -140,10 +162,9 @@ try:
                 angle = angle_from_list
             else:
                 angle = junction_detect.get_angle_to_next_node()
-            if junction_detect.next_node() == "1":
+            if current_node.__contains__("")
+            if current_node == "1":
                 turnForMagnet(robot)
-            else:
-                print(f"not here yet, next node: {junction_detect.next_node()}")
             
             print(f"JUNCTION HERE!  angle: {angle}   node: {current_node}")
 

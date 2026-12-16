@@ -31,6 +31,7 @@ class PID:
 
     def deviance(self):
         self.readings = self.adjust_sensor_readings(self.mux.get_sensor_output())
+
         total = sum(self.readings[1:6])
         if total > 0.3:
             s1, s2, s3, s4, s5, s6, s7 = self.readings
