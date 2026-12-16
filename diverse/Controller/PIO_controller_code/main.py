@@ -1,4 +1,5 @@
 from stepper_motor_halfstep_PIO import StepperMotorPIO
+from diff_drive import DifferentialDrive
 from WiFiHandler import WifiHandler
 from time import sleep
 from machine import Pin
@@ -11,13 +12,15 @@ wifieee = WifiHandler("Redmi 9", "mr meowa", "10.230.172.167")
 
 Pin("LED").on()
 
-PIO_stepperleft = StepperMotorPIO(sm_id=0, base_pin=0, pwm_in=16, pwm_out=17, pwm_pct=0.3)
-PIO_stepperright = StepperMotorPIO(sm_id=1, base_pin=4, pwm_in=18, pwm_out=19, pwm_pct=0.3)
+PIO_stepperleft = StepperMotorPIO(sm_id=0, base_pin=0, pwm_pin=16, pwm_pct=0.3)
+PIO_stepperright = StepperMotorPIO(sm_id=1, base_pin=4, pwm_pin=18, pwm_pct=0.3)
 
-switch = Pin(9, Pin.IN)
+diff_driving = DifferentialDrive(PIO_stepperleft, PIO_stepperright, base_delay=0.0007)
+
+switch = Pin(15, Pin.IN, Pin.PULL_DOWN)
+
 
 try:
-    base_delay = 0.0007
 
     while True:
         y_val, z_val, buttons = wifieee.get_data()
@@ -43,24 +46,7 @@ try:
         
         show(speed*100)
         
-        if speed != 0:
-            PIO_stepperleft.start_sm()
-            PIO_stepperright.start_sm()
-            if rotation < 0:
-                PIO_stepperright.update_delay(base_delay * (1 - rotation*2) /speed)
-                PIO_stepperleft.update_delay(base_delay/speed)
-            elif rotation > 0:
-                PIO_stepperright.update_delay(base_delay/speed)
-                PIO_stepperleft.update_delay(base_delay * (1 + rotation*2) /speed)
-            else:
-                PIO_stepperleft.update_delay(base_delay/speed)
-                PIO_stepperright.update_delay(base_delay/speed)
-
-        else:
-            PIO_stepperleft.stop()
-            PIO_stepperright.stop()
-
-        #sleep(0.01)
+        diff_drive.update_motors(speed=speed, rotation=rotation)
 
 except BaseException as e:
     print(e)

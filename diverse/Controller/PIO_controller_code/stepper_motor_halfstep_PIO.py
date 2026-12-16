@@ -133,7 +133,7 @@ def PIO_reverse_half_step():
 
 
 class StepperMotorPIO:
-    def __init__(self, sm_id, base_pin, pwm_in, pwm_out, delay=0.001, pwm_freq=22_000, pwm_pct=0.2):
+    def __init__(self, sm_id, base_pin, pwm_pin, delay=0.001, pwm_freq=22_000, pwm_pct=0.2):
         """
         sm_id    ; the id of the statemachine to use, 0-3 & 4-7 are avaliable
         base_pin ; is the first GPIO pin for the output to the steppermotor, will define the base_pin + the next 3 pins
@@ -145,11 +145,11 @@ class StepperMotorPIO:
         pwm_pct  ; the default pwm duty cycle defined in the beginning
         """
         self._sm_direction = "forward"
-        self._sm = StateMachine(sm_id, PIO_half_step, in_base=Pin(pwm_in), sideset_base=Pin(base_pin))
+        self._sm = StateMachine(sm_id, PIO_half_step, in_base=Pin(pwm_pin), sideset_base=Pin(base_pin))
         self.sm_active = 0
         self.pio = PIO(0) #carefull using sm 4-7 if you are also using the wifi module
 
-        self.pwm = PWM(Pin(pwm_out))
+        self.pwm = PWM(Pin(pwm_pin))
         self.pwm_freq = pwm_freq
         self.pwm.freq(pwm_freq)
         self.pwm.duty_u16(int(pwm_pct * (2**16 - 1)))
