@@ -8,7 +8,6 @@ class Electromagnet:
     def __init__(self, pin_number, freq):
         self.pin = PWM(Pin("GP19", Pin.OUT))
         self.pin.freq(freq)
-       
         self.is_on = False
        
        
