@@ -137,12 +137,13 @@ def turnForMagnet(self):
 def onDropLocation(self):
     current_node = junction_detect.current_node()
     if current_node.contains("W") or current_node.contains("R"):
-        robot.drive_distance(110, Delay*2)
-        robot.turn_in_place(160, Delay*2)
+        robot.drive_distance(120, Delay*2)
+        robot.turn_in_place(-160, Delay*2)
         pickup_handler.dropOffWhite()
         pickup_handler.dropservoreset()
-        robot.turn_in_place(-160,Delay*2)
-        robot.drive_distance(-110,Delay*2)
+        sleep(0.5)
+        robot.turn_in_place(160, Delay*2)
+        robot.drive_distance(-120, Delay*2)
 
 
 motor1.stop()
@@ -162,11 +163,14 @@ try:
                 angle = angle_from_list
             else:
                 angle = junction_detect.get_angle_to_next_node()
-            if current_node.__contains__("")
-            if current_node == "1":
+            if junction_detect.current_node().contains("W") or junction_detect.current_node().contains("R"):
+                onDropLocation(robot)
+            if junction_detect.current_node() == "1":
                 turnForMagnet(robot)
+            else:
+                print(f"not here yet, next node: {junction_detect.current_node()}")
             
-            print(f"JUNCTION HERE!  angle: {angle}   node: {current_node}")
+            print(f"JUNCTION HERE!  angle: {angle}   node: {junction_detect.current_node()}")
 
             sleep(0.2)
             motor2.pwm_pct = max_pwm
