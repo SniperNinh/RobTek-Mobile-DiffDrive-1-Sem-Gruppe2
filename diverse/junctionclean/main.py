@@ -12,6 +12,7 @@ from PickupAndDropHandler import pickupAndDropHandler
 
 electromagnet = Electromagnet("GP5", freq=16000)
 pickup_handler = pickupAndDropHandler(electromagnet)
+timeToDrop = False
 # force garbage collect to clean the heap
 gc.collect()
 
@@ -106,10 +107,19 @@ print("HELLO WORLD")
 junction_detect = JuncionDetection(path)
 def turnForMagnet(self):
     current_node = junction_detect.current_node()
-    if current_node == "1":
+    if current_node == "1" or current_node == "2":
         robot.turn_in_place(180, Delay*2)
+        sleep(0.2)
         robot.drive_distance(-20, Delay*2)
+        robot.turn_in_place(-6, Delay*2)
         pickup_handler.pickupWhite()
+
+def onDropLocation(self):
+    current_node = junction_detect.current_node()
+    if current_node.contains("W") or current_node.contains("R"):
+        robot.turn_in_place(-20, Delay*2)
+        pickup_handler.dropOffWhite()
+        pickup_handler.dropservoreset()
 
 
 motor1.stop()
