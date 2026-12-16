@@ -17,8 +17,8 @@ class PID:
         self.last_out = 0.0
 
         buffer = 500
-        self.max_readin = [i+buffer for i in [55405, 47595, 55565, 54093, 46315, 55325, 52940]]
-        self.min_readin = [i-buffer for i in [27574, 21797, 31111, 27878, 19492, 33512, 21150]]
+        self.max_readin = [i+buffer for i in [45995, 47371, 56669, 56093, 55661, 56829, 56221]]
+        self.min_readin = [i-buffer for i in [21205, 18516, 29175, 30823, 30695, 33208, 29719]]
         
         self.readings = [0]*7
 
