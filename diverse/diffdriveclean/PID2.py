@@ -18,8 +18,13 @@ class PID:
         self.last_dev = 0.0
 
         buffer = 500
-        self.max_readin = [i+buffer for i in [55405, 47595, 55565, 54093, 46315, 55325, 52940]]
-        self.min_readin = [i-buffer for i in [27574, 21797, 31111, 27878, 19492, 33512, 21150]]
+        self.max_readin = [i+buffer for i in [54605, 56413, 47291, 56477, 56525, 47979, 55757]]
+        self.min_readin = [i-buffer for i in [17636, 30087, 16980, 27302, 27366, 21397, 26374]]
+
+        self.readings = [0]*7
+
+    def get_readings(self):
+        return self.readings
 
     def adjust_sensor_readings(self, readings):
         adjusted = []
@@ -29,10 +34,14 @@ class PID:
         return adjusted
 
     def deviance(self):
-        readings = self.adjust_sensor_readings(self.mux.get_sensor_output())
-        total = sum(readings)
-        if total > 0.3:
-            s1, s2, s3, s4, s5, s6, s7 = readings
+        self.readings = self.adjust_sensor_readings(self.mux.get_sensor_output())
+        total = sum(self.readings)
+
+        #print(self.readings)
+        #print(total)
+
+        if total > 0.6:
+            s1, s2, s3, s4, s5, s6, s7 = self.readings
             dev = (s1*-3 + s2*-2 + s3*-1 + s5*1 + s6*2 + s7*3) / total
             self.last_dev = dev
             return dev
@@ -54,8 +63,8 @@ class PID:
         self.integral += error * dt
         I = self.ki * self.integral
         dy = (error - self.previous_error) / dt
-        self.d_filt += 0.3 * (dy - self.d_filt)
-        D = self.kd * self.d_filt
+        self.d_filt += 0.1 * (dy - self.d_filt)
+        D = max(-1.0, min(1.0, self.kd * self.d_filt))
         self.previous_error = error
 
         self.last_out = P + I + D

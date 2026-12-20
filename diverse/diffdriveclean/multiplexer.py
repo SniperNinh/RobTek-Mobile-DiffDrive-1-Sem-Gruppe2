@@ -37,7 +37,8 @@ class MUX:
             sleep_us(15)
             out[i] = self.read_adc()
         return out
-
-#mp = MUX(22, 19, 18, 28)
-#while True:
-#    print(mp.get_sensor_output())
+    
+if __name__ == "__main__":
+    mp = MUX(22, 19, 18, 28)
+    while True:
+        print(mp.get_sensor_output())
