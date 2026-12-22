@@ -1,6 +1,7 @@
 from machine import ADC
 from machine import Pin
 from time import sleep_us
+from time import sleep_us
 
 class MUX:
     def __init__(self, add_pin_1, add_pin_2, add_pin_3, adc_pin):
@@ -13,8 +14,13 @@ class MUX:
         self.addresses = (
             (0, 0, 0),
             (0, 0, 1),
+            (0, 0, 0),
+            (0, 0, 1),
             (0, 1, 0),
             (1, 0, 0),
+            (1, 1, 0),
+            (1, 1, 1),
+            (1, 0, 1)
             (1, 1, 0),
             (1, 1, 1),
             (1, 0, 1)
@@ -34,6 +40,7 @@ class MUX:
         out = [0]*len(self.addresses)
         for i, add in enumerate(self.addresses):
             self.set_address(add[0], add[1], add[2])
+            sleep_us(15)
             sleep_us(15)
             out[i] = self.read_adc()
         return out

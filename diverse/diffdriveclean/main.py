@@ -12,11 +12,13 @@ freq(250_000_000)
 
 """Tuning"""
 pwm = 1
+pwm = 1
 stepmode = "full"
 Microsteps = None
 Delay = 400
 
 mux = MUX(22, 19, 18, 28)
+max_pwm = (2**16-1) * pwm
 max_pwm = (2**16-1) * pwm
 
 # init motors and modes
@@ -91,4 +93,6 @@ finally:
     robot._PID_Controller_stop()
     motor1.stop()
     motor2.stop()
+
+
 
